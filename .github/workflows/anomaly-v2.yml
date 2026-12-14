@@ -1,0 +1,38 @@
+name: Phase 14 — Length-aware anomaly screening
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/anomaly-v2.yml'
+permissions:
+  contents: write
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Score and validate all seven sources
+        run: |
+          python -m src.anomaly_v2 docs/atlas-data.json docs
+          python -m json.tool docs/phase14-data.json >/dev/null
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase14-anomaly
+          path: docs/phase14-data.json
+          retention-days: 7
+      - name: Publish Phase 14 data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/phase14-data.json
+          git diff --cached --quiet || (git commit -m 'Publish Phase 14 length-aware anomaly results' && git push)
