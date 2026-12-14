@@ -27,3 +27,8 @@
 - Archived successful pilot: 38.60% function-word and 59.30% combined balanced accuracy; clustering ARI near zero.
 - Added repeated pairwise experiments with grouped validation, shared-line and near-duplicate grouping, masked endings and prosody proxies.
 - Added tests and manual workflow (35-minute cap); new results pending execution.
+
+## 2026-12-14 — Anomaly screening preparation
+- Robustness run 49263544373 succeeded: 7 tests, 2613 families, 300 fits. Attar/Khayyam combined balanced accuracy 85.97%, masked endings 85.48%. Archived summary in results/robustness-001.md.
+- Added grouped out-of-fold anomaly ranking using cosine, shrinkage Mahalanobis, Isolation Forest and novelty LOF; independent group calibration, two feature modes and three seeds. Expected 2657 candidates, 24 scores each.
+- Added tests, methodology, and manual workflow capped at 35 minutes. Corpus and results artifacts retained seven days. New tests and outputs not yet verified; ranks are not authorship probabilities.
