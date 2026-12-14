@@ -16,3 +16,9 @@
 - Added descriptive profiling, exact record/hemistich matching, vocabulary overlap and synthetic test.
 - Added manually triggered full inventory workflow, pinned to pilot upstream revision, capped at 20 minutes. Scope: Mokhtarnameh, Hafez, Khayyam; not all Attar works.
 - Full run and new test remain unverified. Reports only are retained; raw corpus is not archived by workflow.
+
+## 2026-12-14 — Full inventory and stylometry preparation
+- Full inventory run 49254808891 succeeded: 3403 downloaded records, 3359 verse-bearing records, 21232 hemistichs, 150494 tokens, 2757 four-line candidates; 3 tests passed.
+- Archived summary in results/inventory-001.md; raw corpus not retained by runner.
+- Added exploratory feature vectors, balanced sampling, fold-local preprocessing, PCA, k-means and source-label classification; exact duplicates screened, near variants and attribution unresolved.
+- Added pinned dependencies, tests, methodology and manual 30-minute workflow. New tests and model results not yet verified.
