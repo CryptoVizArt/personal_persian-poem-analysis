@@ -1,0 +1,35 @@
+name: Corpus full inventory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: corpus-full
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Extract pinned corpus
+        run: python3 -m src.acquire --revision 0a5a4da0d1b57e635750e869a347506bf093a602
+      - name: Audit
+        run: python3 -m src.audit data/local
+      - name: Profile
+        run: python3 -m src.profile data/local results/local
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corpus-inventory
+          path: |
+            data/local/manifest.json
+            data/local/audit.json
+            results/local/profile.json
+          if-no-files-found: warn
+          retention-days: 3
