@@ -1,0 +1,12 @@
+# Phase 11 — historical evidence inventory (2026-12-14)
+
+## Verified source leads
+- Mirafzali, *Rubaiyat-e Khayyam va Khayyamaneha-ye Parsi* (1399 SH), https://ganjoor.net/khayyam/mirafzali . The introduction describes 156 distinct attributed quatrains and selects 20 authentic and 49 possible; the online section provides those 69, not the rejected/suspect list. These categories also use rhyme scheme, so style-based agreement is not fully independent of the original criteria.
+- Sayyed Ali Mirafzali, Encyclopaedia Iranica, https://www.iranicaonline.org/articles/khayyam-omar/khayyam-omar-ii-poetry/ . Early witness leads: Nozhat al-Majales, chapter 15 (33 attributed quatrains); Leiden Cod. Or. 593 colophon, dated 1296 (7); Safina-ye kohan-e robaiyat, Marashi MS 1259 (44). Other witnesses include Mirsad al-Ebad, Juvayni and Mones al-Ahrar. These counts overlap; they are not counts of new independent poems. The article is by the same scholar as the development labels, so it is a bibliographic route, not an independent benchmark.
+- Zhukovskii, 1897, wandering quatrains: 82 entries from Nicolas' edition, with alternate attributions. See Iranica above and E. G. Browne, *Literary History of Persia*, vol. 2, https://persian.packhum.org/text/090001012/3 . Alternate attribution alone is not rejection.
+- Rosen, 1925, 23 key quatrains, cited by Iranica. Original list and manuscript provenance need verification before ingestion.
+- Ganjoor comparison roots: https://ganjoor.net/sanaee/divans/robaee-sanaee/ ; https://ganjoor.net/anvari/divan-anvari/robaeea/ ; https://ganjoor.net/babaafzal/robba/ ; https://ganjoor.net/mahsati/robmah/ .
+- Abu Said https://ganjoor.net/abusaeed/robaee-aa explicitly contains verse recited from other poets: exclude from author-labelled training, useful only for transmission research.
+
+## Evidence status
+No newly verified rejected poem-level labels yet. Do not infer rejection from omission, shared text, low model score, later collection, or uncertain attribution. Source-label expansion is not an authenticated negative corpus. Obtain the original critical edition or reliable manuscript transcriptions for poem-level claims. Record page/folio, date, attributed author, attribution wording category, source lineage, and review status. Keep benchmark families that overlap Phase 8–10 development separate from novel historical test families. Do not reuse either to choose and then independently evaluate a model.
