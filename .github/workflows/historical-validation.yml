@@ -1,0 +1,21 @@
+name: Historical validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - run: python -m src.historical_validation docs/dashboard-data.json historical-validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-validation
+          path: historical-validation.json
+          retention-days: 7
