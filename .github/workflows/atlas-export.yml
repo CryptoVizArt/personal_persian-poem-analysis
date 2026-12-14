@@ -1,0 +1,70 @@
+name: Phase 13 — Attribution atlas export
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: expanded-corpus
+          run-id: 49308793706
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/expanded
+      - uses: actions/download-artifact@v4
+        with:
+          name: seven-poet-attribution
+          run-id: 49310979408
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/phase12
+      - uses: actions/download-artifact@v4
+        with:
+          name: multidimensional-stylometry
+          run-id: 49303095465
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/phase9
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-evidence-inventory
+          run-id: 49308793706
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/phase11
+      - uses: actions/download-artifact@v4
+        with:
+          name: anomaly-explanations
+          run-id: 49279702024
+          github-token: ${{ github.token }}
+          path: /tmp/atlas/explanations
+      - name: Join and validate public data
+        run: |
+          python -m src.audit /tmp/atlas/original
+          python -m src.audit /tmp/atlas/expanded
+          python -m src.atlas_export /tmp/atlas/original /tmp/atlas/expanded /tmp/atlas/phase12/predictions.json /tmp/atlas/phase9/predictions.json /tmp/atlas/phase11/candidate-links.json /tmp/atlas/explanations/explanations.json docs
+          python -m json.tool docs/atlas-data.json > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase13-atlas
+          path: |
+            docs/atlas-data.json
+            docs/explanations.json
+          retention-days: 7
+      - name: Publish validated dataset
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/atlas-data.json docs/explanations.json
+          git diff --cached --quiet || (git commit -m 'Publish Phase 13 validated attribution atlas' && git push)
