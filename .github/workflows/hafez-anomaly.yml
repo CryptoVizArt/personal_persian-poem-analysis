@@ -1,0 +1,35 @@
+name: Hafez anomaly screening
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: data/local
+      - name: Audit and score Hafez
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m src.audit data/local
+          python -m src.hafez_anomaly data/local results/anomaly-001.json results/hafez
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hafez-anomaly
+          path: results/hafez/
+          retention-days: 7
