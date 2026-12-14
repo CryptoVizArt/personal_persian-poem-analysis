@@ -1,0 +1,40 @@
+name: Seven-poet attribution
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: data/local
+      - uses: actions/download-artifact@v4
+        with:
+          name: expanded-corpus
+          run-id: 49308793706
+          github-token: ${{ github.token }}
+          path: /tmp/expanded
+      - run: python -m src.audit data/local
+      - run: python -m src.audit /tmp/expanded
+      - run: python -m unittest discover -s tests -v
+      - run: python -m src.seven_poet_attribution data/local /tmp/expanded results/seven-poet
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seven-poet-attribution
+          path: results/seven-poet/
+          retention-days: 7
