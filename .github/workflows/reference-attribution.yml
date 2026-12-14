@@ -1,0 +1,32 @@
+name: Reference attribution
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: data/local
+      - run: python -m src.audit data/local
+      - run: python -m src.reference_attribution data/local results/reference
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-attribution
+          path: results/reference/
+          retention-days: 7
