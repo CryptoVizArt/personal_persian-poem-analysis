@@ -1,0 +1,41 @@
+name: Anomaly attribution
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: data/local
+      - uses: actions/download-artifact@v4
+        with:
+          name: hafez-anomaly
+          run-id: 49278047935
+          github-token: ${{ github.token }}
+          path: results/hafez
+      - name: Explain selected poems
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m src.audit data/local
+          python -m src.explain_anomaly data/local results/hafez/dashboard-data.json results/explanation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anomaly-explanations
+          path: results/explanation/
+          retention-days: 7
