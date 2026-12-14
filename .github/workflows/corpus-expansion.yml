@@ -1,0 +1,41 @@
+name: Corpus expansion and historical evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-stylometry.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-corpus
+          run-id: 49268981366
+          github-token: ${{ github.token }}
+          path: data/local
+      - run: python -m unittest discover -s tests -v
+      - run: python -m src.audit data/local
+      - run: >
+          python -m src.acquire
+          --revision 0a5a4da0d1b57e635750e869a347506bf093a602
+          --roots /sanaee/divans/robaee-sanaee /anvari/divan-anvari/robaeea /babaafzal/robba /mahsati/robmah
+          --output /tmp/expanded
+      - run: python -m src.audit /tmp/expanded
+      - run: python -m src.corpus_expansion data/local /tmp/expanded results/expansion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expanded-corpus
+          path: /tmp/expanded/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-evidence-inventory
+          path: results/expansion/
+          retention-days: 7
