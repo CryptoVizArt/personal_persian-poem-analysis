@@ -1,0 +1,43 @@
+name: Stylometry pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stylometry-pilot
+  cancel-in-progress: false
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned scientific packages
+        run: python -m pip install -r requirements-stylometry.txt
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Reconstruct pinned corpus
+        run: python -m src.acquire --revision 0a5a4da0d1b57e635750e869a347506bf093a602
+      - name: Audit and build exploratory fingerprints
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m src.audit data/local
+          python -m src.fingerprint data/local results/stylometry
+      - name: Upload analytical outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stylometry-pilot
+          path: |
+            data/local/manifest.json
+            data/local/audit.json
+            results/stylometry/
+          if-no-files-found: warn
+          retention-days: 3
