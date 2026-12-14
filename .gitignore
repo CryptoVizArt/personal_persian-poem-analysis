@@ -3,3 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 *.pyc
+
+# Downloaded corpus; review reuse terms before redistribution
+data/local/
