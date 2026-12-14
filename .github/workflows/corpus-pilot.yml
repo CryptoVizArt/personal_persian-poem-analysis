@@ -1,0 +1,31 @@
+name: Corpus pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Pin upstream revision and fetch pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(git ls-remote https://github.com/ganjoor/ganjoor-data.git refs/heads/main | cut -f1)
+          python3 -m src.acquire --revision "$revision" --limit 3
+      - name: Validate pilot
+        run: python3 -m src.audit data/local
+      - name: Preserve count-only report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-audit
+          path: |
+            data/local/manifest.json
+            data/local/audit.json
+          if-no-files-found: warn
+          retention-days: 3
