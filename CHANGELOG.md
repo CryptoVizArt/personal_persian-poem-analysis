@@ -22,3 +22,8 @@
 - Archived summary in results/inventory-001.md; raw corpus not retained by runner.
 - Added exploratory feature vectors, balanced sampling, fold-local preprocessing, PCA, k-means and source-label classification; exact duplicates screened, near variants and attribution unresolved.
 - Added pinned dependencies, tests, methodology and manual 30-minute workflow. New tests and model results not yet verified.
+
+## 2026-12-14 — Stylometry robustness preparation
+- Archived successful pilot: 38.60% function-word and 59.30% combined balanced accuracy; clustering ARI near zero.
+- Added repeated pairwise experiments with grouped validation, shared-line and near-duplicate grouping, masked endings and prosody proxies.
+- Added tests and manual workflow (35-minute cap); new results pending execution.
